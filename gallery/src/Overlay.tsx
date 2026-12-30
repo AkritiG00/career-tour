@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { CHAPTERS, COUNT, pad, PANELS, PERSON } from './data';
+import { CAST, type Who } from './voxel';
 
 const Arrow = ({ flip }: { flip?: boolean }) => (
   <svg viewBox="0 0 24 24" className={`size-5 ${flip ? 'rotate-180' : ''}`} fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" /></svg>
@@ -27,7 +28,7 @@ function MiniMap({ active, onGo }: { active: number; onGo: (i: number) => void }
   );
 }
 
-export function Hud({ active, onStep, onGo, onTalk }: { active: number; onStep: (d: number) => void; onGo: (i: number) => void; onTalk: () => void }) {
+export function Hud({ active, stars, onStep, onGo, onTalk }: { active: number; stars: number; onStep: (d: number) => void; onGo: (i: number) => void; onTalk: () => void }) {
   const chapter = PANELS[active].chapter;
   return (
     <aside aria-label="Gallery controls" className="glass absolute top-3 right-3 z-20 w-[calc(100%-1.5rem)] rounded-3xl p-3 text-white md:top-5 md:right-5 md:w-[400px] md:p-4">
@@ -39,7 +40,7 @@ export function Hud({ active, onStep, onGo, onTalk }: { active: number; onStep: 
       <div className="mt-2 flex items-center gap-3 md:mt-3">
         <MiniMap active={active} onGo={onGo} />
         <p className="min-w-0 flex-1 leading-tight" aria-live="polite">
-          <span className="block tabular-nums text-white/80">{pad(active + 1)} / {pad(COUNT)}</span>
+          <span className="block tabular-nums text-white/80">{pad(active + 1)} / {pad(COUNT)}<span className="ml-3 font-semibold text-marigold" aria-label={`${stars} of ${COUNT} stars found`}>★ {stars}</span></span>
           <span className="block text-lg font-semibold">{CHAPTERS[chapter]}</span>
         </p>
         <RoundButton label="Previous panel" onClick={() => onStep(-1)}><Arrow flip /></RoundButton>
@@ -114,6 +115,56 @@ export function Drawer({ active, open, onClose }: { active: number; open: boolea
         <button ref={back} type="button" onClick={onClose} className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-ink font-semibold text-white transition-colors hover:bg-[#c23d00]"><Arrow flip />Back to Gallery</button>
       </div>
     </section>
+  );
+}
+
+/** Character select. The 3D characters stand behind this; the overlay only names them. */
+export function Select({ who, onWho, onStart, onAsk }: { who: Who; onWho: (w: Who) => void; onStart: () => void; onAsk: () => void }) {
+  const i = CAST.findIndex((c) => c.id === who), n = CAST.length;
+  const start = useRef<HTMLButtonElement>(null);
+  useEffect(() => { start.current?.focus({ preventScroll: true }); }, []);
+  return (
+    <div className="pointer-events-none absolute inset-0 z-20 flex flex-col justify-between p-4 text-center md:p-7">
+      <header className="mx-auto rounded-3xl bg-ink px-6 py-4 text-white md:px-9 md:py-5">
+        <p className="font-medium text-marigold md:text-lg">{PERSON.name}’s career gallery</p>
+        <h1 className="mt-1 text-3xl leading-none font-extrabold tracking-tight md:text-5xl">Choose your character</h1>
+      </header>
+      <div className="pointer-events-auto mx-auto w-full max-w-md rounded-3xl bg-paper p-4 shadow-2xl shadow-orange-950/40">
+        <div className="flex items-center justify-between gap-2">
+          <button type="button" aria-label="Previous character" onClick={() => onWho(CAST[(i + n - 1) % n].id)} className="grid size-12 shrink-0 place-items-center rounded-full bg-ink/10 transition-colors hover:bg-ink hover:text-white"><Arrow flip /></button>
+          <div className="min-h-[76px] flex-1" aria-live="polite">
+            <h2 className="text-2xl leading-tight font-bold">{CAST[i].name}</h2>
+            <p className="mt-0.5 leading-snug">{CAST[i].line}</p>
+          </div>
+          <button type="button" aria-label="Next character" onClick={() => onWho(CAST[(i + 1) % n].id)} className="grid size-12 shrink-0 place-items-center rounded-full bg-ink/10 transition-colors hover:bg-ink hover:text-white"><Arrow /></button>
+        </div>
+        <button ref={start} type="button" onClick={onStart} className="mt-3 h-14 w-full rounded-full bg-[#c23d00] text-xl font-bold text-white shadow-[0_5px_0_#7d2700] transition-[translate,box-shadow] active:translate-y-1 active:shadow-[0_1px_0_#7d2700]">Start</button>
+        <button type="button" onClick={onAsk} className="mt-3 h-11 w-full rounded-full font-semibold underline underline-offset-4 hover:no-underline">In a hurry? Ask a question instead</button>
+      </div>
+    </div>
+  );
+}
+
+/** Buttons for the player: read the nearest panel, jump, mute. */
+export function PlayBar({ active, stars, hint, muted, hidden, onRead, onJump, onMute }: { active: number; stars: number; hint: boolean; muted: boolean; hidden: boolean; onRead: () => void; onJump: () => void; onMute: () => void }) {
+  return (
+    <div inert={hidden} className={`absolute inset-x-3 bottom-[84px] z-10 transition-opacity duration-300 md:right-auto md:bottom-6 md:left-6 md:w-[430px] ${hidden ? 'pointer-events-none opacity-0' : ''}`}>
+      {(hint || stars === COUNT) && (
+        <p className="mb-2 w-fit rounded-2xl bg-ink px-4 py-2.5 leading-snug text-white">
+          {stars === COUNT ? 'You found all 15 stars. Tap Let’s Talk to say hello.' : <><span className="hidden md:inline">Walk with the arrow keys or WASD. Space jumps, E reads.</span><span className="md:hidden">Drag anywhere to walk. Collect the stars.</span></>}
+        </p>
+      )}
+      <div className="flex gap-2">
+        <button type="button" onClick={onRead} className="flex h-14 min-w-0 flex-1 items-center gap-3 rounded-full bg-[#c23d00] px-5 text-left font-semibold text-white shadow-[0_4px_0_#7d2700] transition-[translate,box-shadow] active:translate-y-1 active:shadow-none">
+          <span className="truncate">Read: {PANELS[active].title.replace('\n', ' ')}</span>
+          <kbd className="ml-auto hidden rounded-md bg-white/20 px-2 py-0.5 font-sans text-sm md:block">E</kbd>
+        </button>
+        <button type="button" onClick={onJump} className="h-14 rounded-full bg-marigold px-5 font-bold shadow-[0_4px_0_#b98414] transition-[translate,box-shadow] active:translate-y-1 active:shadow-none">Jump</button>
+        <button type="button" onClick={onMute} aria-pressed={!muted} aria-label="Sound" className="grid size-14 shrink-0 place-items-center rounded-full bg-paper">
+          <svg viewBox="0 0 24 24" className="size-6" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9z" fill="currentColor" />{muted ? <path d="M17 9l5 6M22 9l-5 6" /> : <path d="M17 8.5a5 5 0 010 7M19.5 6a9 9 0 010 12" />}</svg>
+        </button>
+      </div>
+    </div>
   );
 }
 

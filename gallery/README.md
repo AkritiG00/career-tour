@@ -8,7 +8,9 @@ Built with React, Three.js (React Three Fiber) and Tailwind CSS.
 - `src/Chat.tsx`: the chat window
 - `src/textures.ts`: panel colours and drawings
 - `src/Scene.tsx`: room, panels, lights and camera
-- `src/Guide.tsx`: the character
+- `src/voxel.ts`: characters and objects, built from cubes in code
+- `src/Game.tsx`: walking characters, stars, confetti
+- `src/rig.ts`: movement and camera springs
 - `src/Overlay.tsx`: controls, minimap, detail drawer, loading screen
 
 ## Run it
@@ -16,7 +18,10 @@ Built with React, Three.js (React Three Fiber) and Tailwind CSS.
     npm run dev
 
 ## Controls
-Scroll or swipe to walk, click a panel to step closer. Arrow keys move, Enter opens, Escape goes back.
+Walk with the arrow keys or WASD, or drag anywhere on a phone. Space jumps, E reads the nearest panel, Escape goes back. Clicking a panel, the arrows or the minimap walks there for you.
+
+## Email address
+Shown only if the repo variable `CONTACT_EMAIL` is set: Settings > Secrets and variables > Actions > Variables.
 
 ## Put it online
 It deploys with the career tour, from the workflow in the main folder.

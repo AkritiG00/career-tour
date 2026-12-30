@@ -2,8 +2,9 @@ import { useEffect, useLayoutEffect, useMemo, useRef } from 'react';
 import { useFrame, useThree, type ThreeEvent } from '@react-three/fiber';
 import * as THREE from 'three';
 import { CHAPTERS, COUNT, mod, PANELS } from './data';
-import { calm, MOUND_H, PANEL_ARC, PANEL_H, PANEL_R, R, STEP, step, tierY, useRig } from './rig';
-import { Guide } from './Guide';
+import { calm, MOUND_H, movePlayer, PANEL_ARC, PANEL_H, PANEL_R, R, STAR_R, STEP, step, tierY, useRig } from './rig';
+import { Carousel, Confetti, Party, Props, Stars } from './Game';
+import type { Who } from './voxel';
 
 export type Textures = { panels: THREE.Texture[]; signs: THREE.Texture[]; shadow: THREE.Texture };
 
@@ -137,6 +138,10 @@ function Mound() {
     return g;
   }, []);
   const rocks = useRef<THREE.InstancedMesh>(null);
+  const rig = useRig();
+  const rock = useRef<THREE.Mesh>(null);
+  // The rock is a stage while you choose, then sinks so it does not block the view
+  useFrame(() => { const s = THREE.MathUtils.clamp(rig.stage.x, 0, 1); rock.current!.scale.set(1.12 - 0.17 * s, 1 - 0.72 * s, 1.12 - 0.17 * s); });
   useLayoutEffect(() => {
     const m = new THREE.Object3D();
     for (let i = 0; i < 14; i++) {
@@ -151,7 +156,7 @@ function Mound() {
   }, []);
   return (
     <>
-      <mesh geometry={geometry} castShadow receiveShadow><meshStandardMaterial vertexColors flatShading roughness={0.95} /></mesh>
+      <mesh ref={rock} geometry={geometry} castShadow receiveShadow><meshStandardMaterial vertexColors flatShading roughness={0.95} /></mesh>
       <instancedMesh ref={rocks} args={[undefined, undefined, 14]} castShadow receiveShadow>
         <dodecahedronGeometry args={[1, 0]} />
         <meshStandardMaterial color="#c24a16" flatShading roughness={0.95} />
@@ -187,7 +192,12 @@ function Lights() {
   const rim = useRef<THREE.DirectionalLight>(null);
   const target = useMemo(() => { const o = new THREE.Object3D(); o.position.set(0, 3, 0); return o; }, []);
   useEffect(() => { sun.current!.target = target; rim.current!.target = target; }, [target]);
-  useFrame(() => { group.current!.rotation.y = -rig.turn.x * STEP; });
+  useFrame(() => {
+    const s = THREE.MathUtils.clamp(rig.stage.x, 0, 1), a = rig.turn.x * STEP, d = rig.player.r * s;
+    group.current!.rotation.y = -a;
+    group.current!.position.set(Math.sin(a) * d, 0, -Math.cos(a) * d);
+    target.position.set(Math.sin(a) * d, 3 - 2 * s, -Math.cos(a) * d);
+  });
   return (
     <>
       <hemisphereLight args={['#fff1e6', '#ff6a1f', 1.7]} />
@@ -202,26 +212,34 @@ function Lights() {
 }
 
 /** Springs, camera path and snapping. The only place the camera is moved. */
-function CameraRig({ onStop }: { onStop: (i: number) => void }) {
+function CameraRig({ onStop, onStar }: { onStop: (i: number) => void; onStar: (i: number) => void }) {
   const rig = useRig();
   const last = useRef(0);
+  const follow = useRef(rig.player.r);
+  const shift = useRef(0);
   const look = useMemo(() => new THREE.Vector3(), []);
   useFrame(({ camera, size, clock }, delta) => {
     const cam = camera as THREE.PerspectiveCamera;
     const dt = Math.min(delta, 0.05);
-    const { turn, focus, height } = rig;
+    const { turn, focus, height, player, stage } = rig;
+    movePlayer(rig, dt);
 
     if (rig.lastInput && performance.now() / 1000 - rig.lastInput > SNAP_AFTER) {
-      turn.to = rig.dir > 0 ? Math.ceil(turn.to - 0.15) : Math.floor(turn.to + 0.15);
+      if (player.goal !== null) player.goal = rig.dir > 0 ? Math.ceil(player.goal - 0.15) : Math.floor(player.goal + 0.15);
       rig.lastInput = 0;
     }
+    // The camera follows the player, unless a panel is open
+    if (focus.to === 0) turn.to = player.a;
     const stop = Math.round(turn.to);
     height.to = tierY(stop);
-    if (calm) for (const s of [turn, focus, height]) { s.x = s.to; s.v = 0; }
+    const here = Math.round(player.a);
+    if (stage.to && Math.abs(player.a - here) * STEP * player.r < 1.1 && Math.abs(player.r - STAR_R) < 1.4) onStar(mod(here));
+    if (calm) for (const s of [turn, focus, height, stage]) { s.x = s.to; s.v = 0; }
     else {
       step(turn, dt, 26, 9);
       step(focus, dt, 34, 10.5);
       step(height, dt, 26, 9);
+      step(stage, dt, 9, 6);
     }
     if (mod(stop) !== last.current) { last.current = mod(stop); onStop(last.current); }
 
@@ -229,14 +247,15 @@ function CameraRig({ onStop }: { onStop: (i: number) => void }) {
     const aspect = size.width / size.height;
     const wide = !portrait && size.width >= 768;
     const a = turn.x * STEP, sx = Math.sin(a), sz = -Math.cos(a); // forward
-    const rx = Math.cos(a), rz = Math.sin(a); // right
     const f = focus.x;
 
-    // Gallery view: behind the guide
-    const back = 8, side = portrait ? 0.55 : 1.75;
-    const sway = calm ? 0 : Math.sin(clock.elapsedTime * 0.45) * 0.05;
-    const gy = 4.5 + sway, glook = (portrait ? 7.1 : 6.1) + (height.x - tierY(1)) * (portrait ? 0.32 : 0.17);
-    const gfov = portrait ? 52 : 42;
+    // Choosing a character: close to the rock. Playing: behind and above the player.
+    const s = THREE.MathUtils.clamp(stage.x, 0, 1.05), mix = THREE.MathUtils.lerp;
+    follow.current += (player.r - follow.current) * (1 - Math.exp(-5 * dt));
+    const sway = calm ? 0 : Math.sin(clock.elapsedTime * 0.45) * 0.04;
+    const back = mix(portrait ? 7.4 : 6.6, 11.3 - follow.current, s);
+    const gy = mix(4.75, 5.7, s) + sway, glook = mix(portrait ? 2.6 : 3.4, portrait ? 6 : 4.9, s);
+    const gfov = mix(portrait ? 50 : 42, portrait ? 74 : 56, s);
 
     // Focus view: square on to the panel, far enough back to fit it beside the drawer
     const ffov = portrait ? 92 : 42; // wide on phones, so the camera can stand in front of the guide
@@ -246,14 +265,15 @@ function CameraRig({ onStop }: { onStop: (i: number) => void }) {
     const dist = need / (2 * Math.tan(THREE.MathUtils.degToRad(ffov / 2)));
     const fr = PANEL_R * 0.955 - dist;
 
-    const fwd = THREE.MathUtils.lerp(-back, fr, f), lat = side * (1 - f);
-    cam.position.set(sx * fwd + rx * lat, THREE.MathUtils.lerp(gy, height.x, f), sz * fwd + rz * lat);
-    look.set(sx * R + rx * lat, THREE.MathUtils.lerp(glook, height.x, f), sz * R + rz * lat);
+    const fwd = THREE.MathUtils.lerp(-back, fr, f);
+    cam.position.set(sx * fwd, THREE.MathUtils.lerp(gy, height.x, f), sz * fwd);
+    look.set(sx * R, THREE.MathUtils.lerp(glook, height.x, f), sz * R);
     cam.lookAt(look);
     cam.fov = THREE.MathUtils.lerp(gfov, ffov, f);
     cam.aspect = aspect;
     // Slide the picture out from under the drawer
-    const ox = wide ? 212 * f : 0, oy = portrait ? size.height * 0.135 * f : 0;
+    shift.current += ((wide ? rig.shift : 0) - shift.current) * (1 - Math.exp(-6 * dt));
+    const ox = wide ? Math.max(212 * f, shift.current) : 0, oy = portrait ? size.height * mix(0.12 * s, 0.135, f) : 0; // clear of the buttons and the drawer
     cam.setViewOffset(size.width, size.height, ox, oy, size.width, size.height);
     cam.updateProjectionMatrix();
   }, -1);
@@ -275,17 +295,20 @@ function KeepSmooth() {
   return null;
 }
 
-export function Scene(props: { textures: Textures; active: number; open: boolean; onPick: (i: number) => void; onStop: (i: number) => void }) {
+export function Scene(props: { textures: Textures; active: number; open: boolean; onPick: (i: number) => void; onStop: (i: number) => void; onStar: (i: number) => void; who: Who; playing: boolean; stars: Set<number> }) {
   return (
     <>
-      <CameraRig onStop={props.onStop} />
+      <CameraRig onStop={props.onStop} onStar={props.onStar} />
       <KeepSmooth />
       <Lights />
       <Room />
       <GroundShadow />
       <Panels textures={props.textures} active={props.active} open={props.open} onPick={props.onPick} />
       <Mound />
-      <Guide />
+      <Props />
+      <Stars found={props.stars} />
+      {props.playing ? <Party who={props.who} /> : <Carousel who={props.who} />}
+      {props.stars.size === COUNT && <Confetti />}
     </>
   );
 }
