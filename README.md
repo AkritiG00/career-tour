@@ -17,7 +17,8 @@ An animated CV. The opening screen is a Vite + React page; the tour itself is on
     npm install
     npm run dev
 
-## Put it online
-1. Push to the `main` branch.
-2. In the repo, open Settings > Pages and set Source to "GitHub Actions".
-3. The site deploys on every push to `main`. If the first run failed before step 2, re-run it from the Actions tab.
+## Live links
+- Career tour: https://akritig00.github.io/career-tour/
+- 3D career gallery: https://akritig00.github.io/career-tour/gallery/
+
+Every push to `main` rebuilds both sites and updates the `gh-pages` branch, which GitHub Pages serves. Don't edit that branch by hand.
