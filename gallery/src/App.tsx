@@ -4,6 +4,7 @@ import { CHAPTERS, COUNT, mod, PANELS, PERSON } from './data';
 import { makeRig, RigContext } from './rig';
 import { panelTexture, shadowTexture, signTexture, TEXTURE_STEPS } from './textures';
 import { Scene, type Textures } from './Scene';
+import { Chat } from './Chat';
 import { Drawer, Hud, Loader, PlainGallery } from './Overlay';
 
 const WHEEL = 0.0055; // stops per pixel of wheel travel
@@ -25,6 +26,7 @@ function Gallery() {
   const stage = useRef<HTMLDivElement>(null);
   const [active, setActive] = useState(0);
   const [open, setOpen] = useState(false);
+  const [chat, setChat] = useState(() => location.hash === '#ask' || innerWidth >= 1024) // chat first, except on phones, where it would cover the gallery;
   const [started, setStarted] = useState(false);
   const [progress, setProgress] = useState(0);
   const [textures, setTextures] = useState<Textures | null>(null);
@@ -61,7 +63,10 @@ function Gallery() {
   }, [rig, begin]);
 
   const stepBy = useCallback((d: number) => { begin(); rig.turn.to = Math.round(rig.turn.to) + d; rig.lastInput = 0; }, [rig, begin]);
-  const pick = useCallback((i: number) => { go(i); rig.hover = null; rig.focus.to = 1; setOpen(true); }, [rig, go]);
+  const pick = useCallback((i: number) => { go(i); rig.hover = null; rig.focus.to = 1; setChat(false); setOpen(true); }, [rig, go]);
+
+  const openChat = useCallback(() => { close(); begin(); setChat(true); }, [close, begin]);
+  const turnTo = useCallback((i: number) => { if (!rig.focus.to) go(i); }, [rig, go]);
 
   // Wheel and swipe walk along the wall
   useEffect(() => {
@@ -107,6 +112,8 @@ function Gallery() {
   useEffect(() => {
     const key = (e: KeyboardEvent) => {
       if (e.ctrlKey || e.metaKey || e.altKey) return;
+      if (e.key === 'Escape' && chat) { setChat(false); return; }
+      if ((e.target as HTMLElement).closest?.('textarea, input')) return; // typing a question
       const onControl = (e.target as HTMLElement).closest?.('a, button');
       if (e.key === 'ArrowRight' || (e.key === 'ArrowDown' && !open)) stepBy(1);
       else if (e.key === 'ArrowLeft' || (e.key === 'ArrowUp' && !open)) stepBy(-1);
@@ -117,7 +124,7 @@ function Gallery() {
     };
     addEventListener('keydown', key);
     return () => removeEventListener('keydown', key);
-  }, [rig, open, stepBy, close, pick]);
+  }, [rig, open, chat, stepBy, close, pick]);
 
   return (
     <main className="relative h-full overflow-hidden">
@@ -136,10 +143,10 @@ function Gallery() {
         )}
       </div>
 
-      <header className={`pointer-events-none absolute bottom-4 left-4 z-10 transition-opacity duration-500 md:bottom-4 md:left-7 ${open ? 'opacity-0' : ''}`}>
+      <header className={`pointer-events-none absolute bottom-[78px] left-4 z-10 transition-opacity duration-500 md:bottom-4 md:left-7 ${open ? 'opacity-0' : chat ? 'opacity-0 md:opacity-100' : ''}`}>
         <h1 className="text-2xl leading-none font-bold tracking-tight md:text-3xl">{PERSON.name}</h1>
-        <p className="mt-1 text-base font-medium">{PERSON.line}</p>
-        <p className={`mt-0.5 text-base transition-opacity duration-500 ${started ? 'opacity-0' : ''}`}><span className="hidden md:inline">Scroll to walk the wall. Click a panel to step closer.</span><span className="md:hidden">Swipe to walk. Tap a panel to open it.</span></p>
+        <p className="mt-1 hidden text-base font-medium md:block">{PERSON.line}</p>
+        <p className={`mt-0.5 text-base transition-opacity duration-500 ${started ? 'opacity-0' : ''}`}><span className="hidden md:inline">Scroll to walk the wall. Click a panel to step closer.</span></p>
       </header>
 
       <button type="button" onClick={() => pick(active)} className="sr-only focus:not-sr-only focus:absolute focus:top-4 focus:left-4 focus:z-30 focus:rounded-full focus:bg-ink focus:px-5 focus:py-3 focus:text-white">
@@ -147,6 +154,7 @@ function Gallery() {
       </button>
 
       <Hud active={active} onStep={stepBy} onGo={go} onTalk={() => pick(COUNT - 1)} />
+      <Chat open={chat} hidden={open} onOpen={openChat} onClose={() => setChat(false)} onTurn={turnTo} onShow={pick} />
       <Drawer active={active} open={open} onClose={close} />
       <Loader progress={progress} done={ready} />
     </main>

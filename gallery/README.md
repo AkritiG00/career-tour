@@ -4,6 +4,8 @@ A 3D portfolio: a round orange gallery with 15 curved panels in five chapters, a
 Built with React, Three.js (React Three Fiber) and Tailwind CSS.
 
 - `src/data.ts`: all words, numbers and links. Start here.
+- `src/knowledge.ts`: everything the chatbot can answer. Add an entry to teach it something new.
+- `src/Chat.tsx`: the chat window
 - `src/textures.ts`: panel colours and drawings
 - `src/Scene.tsx`: room, panels, lights and camera
 - `src/Guide.tsx`: the character

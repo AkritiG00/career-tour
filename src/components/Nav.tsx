@@ -11,6 +11,7 @@ const LINKS = [
   ['Model district', `${TOUR}#model-district`],
   ['Education', `${TOUR}#education`],
   ['Skills', `${TOUR}#skills`],
+  ['Ask me', `${import.meta.env.BASE_URL}gallery/index.html#ask`],
 ];
 
 export function Nav({ ref }: { ref: Ref<HTMLElement> }) {
