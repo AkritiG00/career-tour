@@ -1,0 +1,16 @@
+.nav { position: absolute; z-index: 2; top: var(--page-edge); left: var(--page-edge); right: var(--page-edge); display: flex; justify-content: space-between; align-items: center; }
+.name { font-size: var(--name-size); font-weight: 500; letter-spacing: -0.02em; line-height: 1; }
+.glass { position: relative; display: flex; align-items: center; height: var(--nav-height); border-radius: var(--pill); background: var(--glass); backdrop-filter: blur(12px); font-size: var(--nav-size); font-weight: 500; letter-spacing: -0.02em; line-height: 1; white-space: nowrap; }
+.glass::before { content: ''; position: absolute; inset: 0; padding: 1px; border-radius: inherit; background: linear-gradient(100deg, var(--edge) 0%, var(--edge-soft) 22%, var(--edge-soft) 78%, var(--edge) 100%); mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0); pointer-events: none; }
+.links { gap: calc(31 * var(--u)); padding: 0 calc(28 * var(--u)); }
+.links a { padding-block: calc(10 * var(--u)); transition: opacity 200ms var(--ease); }
+.button { padding: 0 calc(24 * var(--u)); transition: background-color 200ms var(--ease); }
+@media (hover: hover) {
+  .links a:hover { opacity: 0.6; }
+  .button:hover { background: var(--glass-strong); }
+}
+@media (max-width: 1023px) {
+  .nav { top: calc(47 * var(--u)); }
+  .links { display: none; }
+  .button { padding: 0 calc(20 * var(--u)); background: var(--glass-strong); }
+}
