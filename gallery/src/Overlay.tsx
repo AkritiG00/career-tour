@@ -108,8 +108,7 @@ export function Drawer({ active, open, onClose }: { active: number; open: boolea
             ))}
           </dl>
         )}
-        <p className="mt-4"><span className="font-semibold">Role:</span> {p.role}</p>
-        {p.contact && <Contact />}
+        {p.contact ? <Contact /> : <p className="mt-4"><span className="font-semibold">Role:</span> {p.role}</p>}
       </div>
       <div className="border-t border-ink/10 p-3 md:p-4">
         <button ref={back} type="button" onClick={onClose} className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-ink font-semibold text-white transition-colors hover:bg-[#c23d00]"><Arrow flip />Back to Gallery</button>

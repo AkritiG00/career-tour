@@ -239,10 +239,10 @@ function CameraRig({ onStop }: { onStop: (i: number) => void }) {
     const gfov = portrait ? 52 : 42;
 
     // Focus view: square on to the panel, far enough back to fit it beside the drawer
-    const ffov = portrait ? 66 : 42;
+    const ffov = portrait ? 92 : 42; // wide on phones, so the camera can stand in front of the guide
     const panelW = 2 * PANEL_R * 0.955 * Math.sin(PANEL_ARC / 2);
     const room = wide ? Math.max(0.45, 1 - 440 / size.width) : 1;
-    const need = Math.max((panelW * 1.1) / (aspect * room), (PANEL_H * 1.5) / (portrait ? 0.45 : 1));
+    const need = Math.max((panelW * (portrait ? 1.12 : 1.1)) / (aspect * room), (PANEL_H * 1.5) / (portrait ? 0.45 : 1));
     const dist = need / (2 * Math.tan(THREE.MathUtils.degToRad(ffov / 2)));
     const fr = PANEL_R * 0.955 - dist;
 
