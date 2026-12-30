@@ -1,0 +1,333 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Akriti's career tour</title>
+<meta name="claude:search" content="An animated CV: an illustrated tour guide walks along a road and narrates Akriti Gautam's career, stopping at university, IIM Jammu, Bajaj Capital and Indus Towers. Press start to play it with voice and captions, pause it, or jump between stops. The full CV sits below. Looks like a colourful Indian travel poster or side-scrolling cartoon.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Mukta:wght@400;500;700&display=swap">
+<style>
+:root{--ink:#142640;--sign:#0c3f63;--sun:#ffc02e;--pink:#e0326e;--paper:#fff}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;color-scheme:light;background:var(--sun);color:var(--ink);font:17px/1.5 Mukta,"Noto Sans",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,b.n,button{font-family:"Baloo 2",Mukta,system-ui,sans-serif}
+h1,h2,h3,p,ul,dl,dd{margin:0}
+#stage{position:relative;height:100%;min-height:540px;max-height:1100px;overflow:hidden;background:#ffb27c}
+canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+button{font-weight:700;font-size:17px;color:inherit;border:0;cursor:pointer;min-height:44px}
+:focus-visible{outline:3px solid var(--pink);outline-offset:2px}
+#poster{position:absolute;inset:0;padding:clamp(20px,5vh,56px) max(5vw,18px);pointer-events:none}
+#poster>*{pointer-events:auto}
+#poster h1{font-weight:800;font-size:clamp(42px,7.6vw,92px);line-height:.92;max-width:8em}
+#poster p{font-size:clamp(17px,2vw,21px);max-width:21em;margin-top:10px;font-weight:500}
+#go{position:absolute;left:max(5vw,18px);bottom:28px;display:flex;flex-wrap:wrap;gap:10px;right:18px}
+#start{background:var(--pink);color:#fff;font-size:21px;padding:8px 28px 6px;border-radius:14px;min-height:56px}
+#go a{display:flex;align-items:center;padding:8px 20px;background:#fff;color:var(--ink);border-radius:14px;font-weight:700;text-decoration:none;min-height:56px}
+#card{position:absolute;top:14px;left:14px;right:70px;background:var(--sign);color:#fff;border-radius:14px;padding:12px 16px;box-shadow:inset 0 0 0 3px var(--sign),inset 0 0 0 5px #fff;transition:opacity .35s,transform .45s;max-width:520px}
+#card.off,#say.off{opacity:0;transform:translateY(-14px);visibility:hidden}
+#card h2{font-size:23px;line-height:1.1;font-weight:700}
+#card p{font-size:15px;line-height:1.3}
+#card div{display:flex;gap:14px;margin-top:6px}
+#card span{flex:1;font-size:13px;line-height:1.2}
+#card b.n{display:block;font-size:25px;line-height:1.1;color:var(--sun)}
+#card a{display:inline-flex;align-items:center;min-height:44px;margin-top:8px;padding:4px 18px;border-radius:10px;background:var(--sun);color:var(--ink);font-weight:700;text-decoration:none}
+#say{position:absolute;left:14px;right:14px;bottom:70px;min-height:92px;background:#fff;border-radius:16px;padding:12px 18px;font-size:18px;line-height:1.38;font-weight:500;max-width:720px;transition:opacity .25s}
+#say::before{content:"";position:absolute;top:-13px;left:var(--tail,70px);border:solid transparent;border-width:0 6px 14px 18px;border-bottom-color:#fff}
+#bar{position:absolute;left:14px;right:14px;bottom:12px;height:48px;display:flex;align-items:center;gap:6px;background:var(--ink);color:#fff;border-radius:14px;padding:0 6px}
+#play{flex:none;width:46px;background:none;padding:0}
+#play svg,#voice svg{width:24px;height:24px;display:block;margin:auto;fill:currentColor}
+#stops{flex:1;display:flex;position:relative}
+#stops::before,#fill{content:"";position:absolute;top:21px;height:3px;left:7.14%;width:85.72%;background:#ffffff4d}
+#fill{background:var(--sun);transform-origin:0 0;transform:scaleX(0)}
+#stops button{flex:1;background:none;padding:0;position:relative}
+#stops button::before{content:"";display:block;margin:auto;width:14px;height:14px;border-radius:50%;background:var(--ink);border:3px solid #aab6c8}
+#stops button.on::before{background:var(--sun);border-color:var(--sun)}
+#stops button[aria-current]::before{width:20px;height:20px;border-color:#fff}
+#stops i{display:none}
+#voice{position:absolute;top:14px;right:14px;width:46px;height:46px;border-radius:14px;background:var(--ink);color:#fff;padding:0}
+#voice[aria-pressed=false]{background:#fff;color:var(--ink)}
+.idle #card,.idle #say,.idle #bar{display:none}
+.playing #poster{display:none}
+@media(min-width:900px){
+ #card{left:auto;right:5vw;top:9vh;width:410px;padding:20px 24px}
+ #card h2{font-size:31px}#card p{font-size:17px}#card b.n{font-size:36px}#card span{font-size:15px}#card div{margin-top:12px}
+ #say{left:5vw;bottom:78px;font-size:21px;padding:14px 24px;min-height:88px}
+ #bar{left:5vw;right:5vw;bottom:14px}
+ #stops button{display:flex;align-items:center;justify-content:center}
+}
+@media(max-height:640px){#card p{display:none}#say{min-height:78px;font-size:17px;padding:9px 16px}}
+#cv{background:var(--sun);padding:clamp(36px,6vw,80px) max(5vw,18px)}
+#cv>*{max-width:1120px;margin-inline:auto}
+#cv h2{font-size:clamp(34px,5vw,52px);line-height:1.05;font-weight:800}
+#cv .lead{font-size:19px;margin-top:10px}.lead p{max-width:62ch}
+.cols{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(0,1fr);gap:32px clamp(28px,5vw,72px);margin-top:32px}
+.cols h3{font-size:25px;line-height:1.15;margin-bottom:4px}
+.job{border-top:4px solid var(--ink);padding:14px 0 26px}
+.job h4{margin:14px 0 2px;font-size:18px}
+.job ul,.side ul{padding-left:1.1em}li{margin:4px 0}
+.side section{border-top:4px solid var(--ink);padding:14px 0 24px}
+dt{font-weight:700;margin-top:8px}
+#cv a{color:var(--ink);font-weight:700}
+@media(max-width:760px){.cols{grid-template-columns:minmax(0,1fr);gap:0}}
+@media(prefers-reduced-motion:reduce){#card,#say{transition:none}}
+</style></head>
+<body>
+<main id="stage" class="idle">
+<canvas id="c" role="img" aria-label="An illustrated tour guide with a marigold flag walking along a road through the stops of a career"></canvas>
+<div id="poster"><h1>Akriti's career tour</h1><p>Walk with me from a science degree to telecom operations. Two minutes, seven stops.</p>
+<div id="go"><button id="start">Start the tour</button><a href="#cv">Read the CV</a></div></div>
+<section id="card" class="off"></section>
+<div id="say" class="off" aria-live="polite"></div>
+<button id="voice" aria-pressed="true" aria-label="Spoken narration"></button>
+<nav id="bar" aria-label="Tour controls"><button id="play" aria-label="Pause"></button><div id="stops"><div id="fill"></div></div></nav>
+</main>
+<section id="cv">
+<h2>Akriti Gautam</h2>
+<div class="lead"><p>MBA graduate from IIM Jammu working in strategy, transformation and operations diagnostics. I lead cross-functional roadmaps, root-cause diagnostics and scorecard-led execution. <a href="https://www.linkedin.com/in/akritiiim/" target="_blank" rel="noopener">Find me on LinkedIn</a>.</p></div>
+<div class="cols"><div>
+<div class="job" id="experience"><h3>Indus Towers Ltd.</h3><p>Management Trainee, Office of the Chief Operation Head. October 2025 to November 2026.</p>
+<ul><li>Selected for the MBA fast-track rotation, reporting directly to the Chief Operation Head as appointed PMO.</li><li>Structured diagnostics across 3,000+ sites to surface strategic risks and prioritise the transformation portfolio.</li><li>Designed executive MIS and performance dashboards that senior leadership uses for decisions.</li><li>Aligned stakeholders and vendors to speed up delivery and close revenue discrepancies.</li></ul>
+<h4 id="solar">Solar project</h4><ul><li>Led root-cause diagnostics across 3 regions and isolated the drivers of 80% of total defect volume.</li><li>Sequenced an intervention portfolio that eliminated 50+ recurring bottlenecks.</li><li>Set up scorecard-based governance that lifted the circle ranking from 12th to 4th.</li></ul>
+<h4 id="model-district">Model district project</h4><ul><li>Turned the worst-performing district, with 176 non-compliant sites, into a defect-free model in 6 weeks.</li><li>Directed 192 workstreams, 89 unit integrations and 103 rectifications, with zero post-integration failures.</li><li>Turned the tracking method into a repeatable framework that other programmes later adopted.</li></ul></div>
+<div class="job"><h3>Bajaj Capital Limited</h3><p>Summer Intern, Wealthpreneur Programme. April to June 2024.</p>
+<ul><li>Built a fund scoring framework using risk profile, asset allocation, CRISIL ranking, AUM and 3, 5 and 7-year returns.</li><li>Converted 5 clients to SIPs and engaged 30+ prospects in live conversations.</li><li>Presented the framework and findings to internal stakeholders.</li></ul></div>
+</div><div class="side">
+<section id="education"><h3>Education</h3><dl><dt>2025, MBA</dt><dd>Indian Institute of Management Jammu. Majors in Information Technology, Strategy and Marketing.</dd><dt>2023, M.Sc.</dt><dd>Maa Shakumbhari University</dd><dt>2021, B.Sc.</dt><dd>Chaudhary Charan Singh University</dd><dt>2018, 10+2</dt><dd>Science stream</dd></dl></section>
+<section id="skills"><h3>Skills</h3><dl><dt>Strategy and diagnostics</dt><dd>Turnaround strategy, intervention portfolios, Pareto and Fishbone analysis, change management, process standardisation</dd><dt>Data and insight</dt><dd>Power BI, advanced Excel, KPI and scorecard design, scenario analysis, executive reporting</dd><dt>Programme management</dt><dd>Stakeholder alignment, vendor coordination, milestone and risk tracking, project governance</dd></dl></section>
+<section><h3>Certifications</h3><ul><li>Google Analytics, Google</li><li>PwC Management Consulting Job Simulation, Forage</li><li>Corporate Strategy Externship Programme, mentored by Eric Ries, Extern</li></ul></section>
+</div></div>
+<p><a href="../index.html">Home</a></p></section>
+<script>
+{
+// ---------- The tour: edit words here ----------
+const STOPS=[
+ {name:'Start',lines:["Namaste, I'm Akriti, and I'll be your guide today.","Follow the flag. This road runs from a science degree to the office that runs telecom operations."]},
+ {name:'Science',mile:['2021','B.Sc.'],h:'Two science degrees',p:'B.Sc., Chaudhary Charan Singh University. M.Sc., Maa Shakumbhari University',f:[['2021','B.Sc. completed'],['2023','M.Sc. completed']],
+  lines:["First stop: science. I finished my B.Sc. in 2021 and my M.Sc. in 2023.","Keep the science in mind. Looking for root causes comes back later in this tour."]},
+ {name:'IIM Jammu',mile:['2025','Jammu'],h:'MBA, IIM Jammu',p:'Indian Institute of Management Jammu',f:[['2025','MBA completed'],['3','majors: IT, Strategy, Marketing']],
+  lines:["Now we climb. I did my MBA up here, at IIM Jammu, and graduated in 2025.","I took three majors: information technology, strategy and marketing."]},
+ {name:'Bajaj Capital',mile:['2024','Intern'],h:'Bajaj Capital',p:'Summer Intern, Wealthpreneur Programme, April to June 2024',f:[['30+','prospects engaged'],['5','clients converted to SIPs']],
+  lines:["During the MBA, I spent the summer of 2024 as an intern at Bajaj Capital.","I built a framework that scored funds on risk, asset allocation, CRISIL ranking and past returns.","I spoke with more than 30 prospects and converted 5 clients to SIPs."]},
+ {name:'Indus Towers',mile:['2025','Indus'],h:'Indus Towers',p:'Management Trainee, Office of the Chief Operation Head, October 2025 to November 2026',f:[['3,000+','sites in my diagnostics'],['PMO','for the operations head']],
+  lines:["Look up! In October 2025 I joined Indus Towers, in the office of the Chief Operation Head.","As the PMO, I ran diagnostics across more than 3,000 sites to find the biggest risks.","I also designed the dashboards that senior leaders use to make decisions."]},
+ {name:'Solar project',mile:['80%','Solar'],h:'The solar project',p:'Root-cause diagnostics across 3 regions',f:[['80%','of defects traced to their causes'],['50+','bottlenecks removed'],['4th','circle rank, up from 12th']],
+  lines:["Here are those root causes. Across 3 regions, I isolated what was driving 80% of all defects.","We removed more than 50 recurring bottlenecks, and our circle climbed from 12th place to 4th."]},
+ {name:'Model district',mile:['6','weeks'],h:'The model district',p:'From worst-performing to defect-free in 6 weeks',f:[['176','non-compliant sites fixed'],['192','workstreams delivered'],['0','failures after integration']],
+  lines:["This was the worst-performing district. Every light on that board is a site out of compliance: 176 of them.","Watch them change. In 6 weeks and 192 workstreams, the whole district was defect-free.","Other programmes have since adopted the way we tracked it."]},
+ {name:'What comes next',mile:['Next','stop'],h:'The road ahead',p:'Strategy, transformation and operations',f:[['3','strengths on the signpost'],['1','road still going']],
+  lines:["And that's the road so far: science, strategy, and making operations work.","Thank you for walking with me. My full CV is just below, and I'd love to talk about the next stop."]}
+];
+STOPS[7].f=[];
+const $=i=>document.getElementById(i),cv=$('c'),x=cv.getContext('2d'),stage=$('stage');
+const calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
+const D=900,WALK=calm?.01:4,TAU=Math.PI*2;
+const clamp=(v,a=0,b=1)=>Math.min(b,Math.max(a,v)),lerp=(a,b,t)=>a+(b-a)*t,ease=t=>t<.5?2*t*t:1-((-2*t+2)**2)/2;
+// timeline
+let T=0;const LINES=[];
+STOPS.forEach((s,i)=>{s.t0=T;if(i)T+=WALK;s.arrive=T;s.lines.forEach((text,k)=>{const d=Math.max(2.8,text.length*.06+1);LINES.push({text,i,k,a:T,b:T+d});T+=d+.25});s.end=T});
+const END=T;
+let t=0,clock=0,playing=false,started=false,shown=null,cur=-2,voiceOn=true,spoken=null,speaking=false,hold=0;
+
+// ---------- colour per stop ----------
+const SKY=[['#ff8f70','#ffe3a6'],['#6fcbe0','#fff0c4'],['#2f9fd4','#dff5f0'],['#2597d0','#ffe9b4'],['#1f93b4','#ffe08f'],['#f47a43','#ffd46e'],['#a93a72','#ffa765'],['#191a4a','#8a3f7c']];
+const FAR=['#e88a72','#8cc3b8','#6f9fc9','#8fbccb','#7fb7a8','#d97a4a','#93406f','#3a2a66'];
+const NEAR=['#c0605c','#5aa287','#3f7f6e','#5d9d96','#4d9478','#b0563c','#6d2f61','#2a2057'];
+const GRASS=['#8f4a52','#3f8a5e','#2f6e55','#3f8a68','#3a8262','#8c4a35','#542a52','#1f1a45'];
+const AMP=[70,55,230,45,70,40,55,60],DUSK=[0,0,0,0,0,.02,.12,.34];
+const hex=h=>[1,3,5].map(k=>parseInt(h.slice(k,k+2),16));
+const mix=(a,b,k)=>{a=hex(a);b=hex(b);return`rgb(${a.map((v,i)=>Math.round(lerp(v,b[i],k)))})`};
+const at=(arr,p)=>{const i=Math.min(6,Math.floor(p)),k=p-i;return typeof arr[0]==='string'?mix(arr[i],arr[i+1],k):lerp(arr[i],arr[i+1],k)};
+const skyAt=(p,j)=>{const i=Math.min(6,Math.floor(p));return mix(SKY[i][j],SKY[i+1][j],p-i)};
+
+// ---------- drawing helpers ----------
+let W=0,H=0,S=1,GY=0,CX=0,wide=false;
+const R=(c,a,b,w,h,r=0)=>{x.fillStyle=c;x.beginPath();r?x.roundRect(a,b,w,h,r):x.rect(a,b,w,h);x.fill()};
+const C=(c,a,b,r)=>{x.fillStyle=c;x.beginPath();x.arc(a,b,r,0,TAU);x.fill()};
+const P=(c,...q)=>{x.fillStyle=c;x.beginPath();q.forEach((v,i)=>i%2||(i?x.lineTo(v,q[i+1]):x.moveTo(v,q[i+1])));x.closePath();x.fill()};
+const L=(c,w,...q)=>{x.strokeStyle=c;x.lineWidth=w;x.lineCap=x.lineJoin='round';x.beginPath();q.forEach((v,i)=>i%2||(i?x.lineTo(v,q[i+1]):x.moveTo(v,q[i+1])));x.stroke()};
+const TX=(s,a,b,z,c='#fff',al='center',f='"Baloo 2"')=>{x.fillStyle=c;x.font=`700 ${z}px ${f},sans-serif`;x.textAlign=al;x.fillText(s,a,b)};
+const rnd=n=>{const s=Math.sin(n*127.1)*43758.5453;return s-Math.floor(s)};
+
+function tree(a,b,k,c,d){x.save();x.translate(a,b);x.scale(k,k);R('#5a3b34',-5,-50,10,52);C(d,8,-78,34);C(c,-14,-70,30);C(c,2,-98,30);C(c,24,-68,24);x.globalAlpha=.25;C('#fff',-10,-106,14);x.restore()}
+function pine(a,b,k){x.save();x.translate(a,b);x.scale(k,k);R('#5a3b34',-4,-14,8,16);for(let i=0;i<3;i++){P('#1f5d50',-32+i*7,-10-i*30,32-i*7,-10-i*30,0,-62-i*30);P('#174a42',0,-10-i*30,32-i*7,-10-i*30,0,-62-i*30)}x.restore()}
+function tower(a,b,k,c,on){x.save();x.translate(a,b);x.scale(k,k);
+ for(let i=0;i<9;i++){const y0=-i*38,y1=y0-38,w0=34-i*3.1,w1=34-(i+1)*3.1;L(c,3,-w0,y0,w1,y1);L(c,3,w0,y0,-w1,y1);L(c,3.4,-w1,y1,w1,y1)}
+ L(c,6,-34,0,-6,-342);L(c,6,34,0,6,-342);L(c,5,0,-342,0,-376);
+ for(const[u,v]of[[-20,-318],[12,-318],[-22,-268],[14,-268]])R('#fff',u,v,9,36,3);
+ C('#f3f6f8',-20,-214,15);C('#c5d2da',-17,-212,10);C('#f3f6f8',22,-176,13);C('#c5d2da',24,-174,8);
+ C(on&&Math.sin(clock*4)>0?'#ff5a5a':'#c22b45',0,-378,6);
+ if(on)for(let i=0;i<3;i++){const q=(clock*.55+i/3)%1;x.globalAlpha=(1-q)*.8;x.strokeStyle='#fff';x.lineWidth=4;for(const m of[0,Math.PI]){x.beginPath();x.arc(0,-350,24+q*80,m-.6,m+.6);x.stroke()}}
+ x.restore()}
+
+// ---------- landmarks: local coords, ground at 0; q = seconds since arrival ----------
+const LAND=[
+ ()=>{tree(70,0,1.7,'#a4504f','#82393f');tree(-420,4,1.2,'#a4504f','#82393f')},
+ ()=>{ // university
+  R('#b9574a',-165,-14,340,14);R('#e79a72',-150,-150,310,138);R('#cf7f5d',70,-150,90,138);
+  R('#f3b58a',-160,-162,330,16);R('#e79a72',-45,-206,100,46);R('#cf7f5d',25,-206,30,46);
+  x.fillStyle='#fff3da';x.beginPath();x.arc(5,-206,42,Math.PI,0);x.fill();x.fillStyle='#e5cfa6';x.beginPath();x.arc(5,-206,42,-1,0);x.lineTo(5,-206);x.fill();L('#b9574a',4,5,-248,5,-274);C('#ffc02e',5,-276,6);
+  C('#fff',5,-183,15);L('#142640',2.5,5,-183,5,-193);L('#142640',2.5,5,-183,12,-180);
+  for(let i=0;i<6;i++){const a=-142+i*51;x.fillStyle='#7c3440';x.beginPath();x.arc(a+17,-84,17,Math.PI,0);x.lineTo(a+34,-14);x.lineTo(a,-14);x.fill();R('#ffd9ac',a+4,-134,26,20,3)}
+  for(const[a,s,y]of[[-68,'B.Sc.','2021'],[32,'M.Sc.','2023']]){R(a<0?'#e0326e':'#0c3f63',a,-148,46,86);P(a<0?'#e0326e':'#0c3f63',a,-63,a+46,-63,a+23,-46);TX(s,a+23,-112,16);TX(y,a+23,-90,16)}
+ },
+ ()=>{ // IIM Jammu
+  x.fillStyle='#4b8f72';x.beginPath();x.moveTo(-260,2);x.bezierCurveTo(-120,-20,-90,-88,30,-92);x.bezierCurveTo(130,-94,170,-30,300,2);x.fill();
+  x.fillStyle='#3b7a62';x.beginPath();x.moveTo(60,-91);x.bezierCurveTo(140,-88,170,-30,300,2);x.lineTo(90,2);x.fill();
+  pine(-120,-28,.9);pine(-86,-46,.7);pine(178,-34,1);
+  R('#f7f1e6',-60,-176,190,90);R('#d8cdbd',80,-176,50,90);R('#0c3f63',-70,-186,210,13);R('#f7f1e6',-20,-226,80,42);R('#0c3f63',-26,-234,92,10);
+  for(let i=0;i<5;i++)for(let j=0;j<2;j++)R(j?'#5fb6d6':'#86d2e6',-48+i*36,-164+j*36,24,24,2);
+  TX('IIM JAMMU',20,-198,15,'#0c3f63');
+  for(let i=0;i<8;i++)R(i%2?'#efe4d2':'#d9c9b0',14-i*4,-88+i*11,32+i*8,11);
+  pine(215,2,.8);
+ },
+ q=>{ // Bajaj Capital
+  R('#4f86a8',-140,-190,90,190);for(let i=0;i<8;i++)for(let j=0;j<3;j++)R('#a9d6e6',-130+j*26,-178+i*22,18,12);
+  R('#1d6f9c',-40,-300,130,300);R('#155880',50,-300,40,300);
+  for(let i=0;i<12;i++)R(i%3==1?'#ffdf87':'#7cc7e3',-30,-262+i*20,72,11);for(let i=0;i<12;i++)R('#3f91b8',56,-262+i*20,28,11);
+  R('#fff',-34,-296,118,26,4);TX('BAJAJ CAPITAL',25,-277,14.5,'#0c3f63');
+  R('#142640',0,-34,50,34);
+  const g=ease(clamp(q/2.5));for(let i=0;i<5;i++){const n=Math.max(1,Math.round((i*2+2)*g));for(let k=0;k<n;k++){const a=84+i*25;x.fillStyle='#c98509';x.beginPath();x.ellipse(a,-3-k*9,12,5,0,0,TAU);x.fill();x.fillStyle='#ffc02e';x.beginPath();x.ellipse(a,-6-k*9,12,5,0,0,TAU);x.fill()}}
+ },
+ ()=>{tower(-330,0,.55,'#6a8fa0');tower(250,0,.62,'#6a8fa0');tower(20,0,.98,'#c8324f',1);
+  R('#f3f0e8',74,-62,86,62,3);R('#d3ccbd',130,-62,30,62,3);R('#0c3f63',68,-70,98,12,3);TX('INDUS',102,-30,15,'#0c3f63');R('#8a96a0',138,-46,14,30,2)},
+ q=>{ // solar
+  tower(120,0,.8,'#7d3a45',1);
+  const g=clamp((q-5.5)/3),n=Math.round(lerp(12,4,ease(g)));
+  for(let r=0;r<2;r++)for(let i=0;i<2;i++){const a=-150+i*122+r*34,b=-104+r*60;L('#5b4a4a',6,a+52,b+34,a+52,b+(r?46:98));
+   P('#14386b',a+18,b-24,a+122,b-24,a+104,b+34,a,b+34);P('#2f62a4',a+18,b-24,a+62,b-24,a+30,b+34,a,b+34);
+   for(let k=1;k<4;k++)L('#9cc3ea',1.6,a+18+k*26,b-24,a+k*26,b+34);L('#9cc3ea',1.6,a+9,b+5,a+113,b+5)}
+  L('#5b4a4a',7,-60,-90,-60,-150);R('#142640',-124,-236,128,96,10);R('#fff',-117,-229,114,82,6);TX('Circle rank',-60,-208,15,'#142640');TX(n+'th',-60,-164,44,g>=1?'#e0326e':'#142640');
+ },
+ q=>{ // model district board, 16 x 11 = 176 lights
+  L('#3b2440',9,-90,0,-90,-80);L('#3b2440',9,110,0,110,-80);R('#22163a',-140,-272,300,204,12);R('#35234f',-132,-264,284,188,8);
+  const f=clamp((q-7.6)/5)*176;for(let i=0;i<176;i++){const a=-120+(i%16)*17.4,b=-250+Math.floor(i/16)*16,on=((i*67)%176)<f;C(on?'#7df0c0':'#ff4a64',a,b,on?5.4:4.6)}
+  for(let i=0;i<4;i++){const a=-150+i*88;R(['#ffcf8a','#f7a08a','#ffe0b0','#f2b7a0'][i],a,-46,58,46);P('#7a2f4f',a-8,-46,a+66,-46,a+29,-76);R('#6b2c4a',a+22,-24,14,24)}
+ },
+ ()=>{ // night signpost
+  for(let i=0;i<9;i++){const h=70+rnd(i+3)*130,a=-260+i*68;R(i%2?'#2f2766':'#3a2f78',a,-h,60,h);for(let r=0;r<h/22-1;r++)for(let k=0;k<3;k++)if(rnd(i*31+r*7+k)>.45)R('#ffd36b',a+9+k*16,-h+10+r*22,9,11)}
+  L('#6d4a3a',12,30,0,30,-262);
+  [['Strategy','#e0326e',-240,1],['Transformation','#ffc02e',-186,-1],['Operations','#1ba3b8',-132,1]].forEach(([s,c,y,d])=>{const w=s.length*9.5+34,a=30-w/2+d*12;R(c,a,y,w,42,4);d>0?P(c,a+w-1,y,a+w+20,y+21,a+w-1,y+42):P(c,a+1,y,a-20,y+21,a+1,y+42);TX(s,a+w/2,y+28,20,c=='#ffc02e'?'#142640':'#fff')});
+ }];
+function milestone(m){if(!m)return;x.fillStyle='#fff8ea';x.beginPath();x.moveTo(-25,8);x.lineTo(-25,-38);x.arc(0,-38,25,Math.PI,0);x.lineTo(25,8);x.fill();x.fillStyle='#ffc02e';x.beginPath();x.arc(0,-38,25,Math.PI,0);x.fill();x.fillStyle='#0001';x.fillRect(13,-38,12,46);TX(m[0],0,-20,16,'#142640');TX(m[1],0,-3,14,'#142640')}
+
+// ---------- the guide ----------
+function guide(ph,w,talk,pose){
+ const SK='#b9744c',SD='#9c5c3a',HA='#2a1a1e',KU='#e0326e',KD='#b52257',JK='#0f7f8c',JD='#0a626d',TR='#23305c',TD='#19234a';
+ const bob=w*Math.abs(Math.cos(ph))*5+(1-w)*Math.sin(clock*2)*1.2,hy=-98-bob;
+ x.fillStyle='#0003';x.beginPath();x.ellipse(2,3,40,7,0,0,TAU);x.fill();
+ const leg=(p,c,sh)=>{const a=w*.52*Math.sin(p)+(1-w)*sh*.07,k=w*(.12+.85*Math.max(0,Math.cos(p))),kx=sh*7+Math.sin(a)*49,ky=hy+Math.cos(a)*49,b=a-k,fx=kx+Math.sin(b)*47,fy=ky+Math.cos(b)*47;
+  L(c,19,sh*7,hy,kx,ky);L(c,15,kx,ky,fx,fy);x.save();x.translate(fx,fy);x.rotate(-b*.7);R('#fff',-9,-4,27,11,5);R('#ffc02e',-9,4,27,5,2);x.restore()};
+ leg(ph+Math.PI,TD,1);leg(ph,TR,-1);
+ x.save();x.translate(0,hy);x.rotate(w*.05);
+ const sw=Math.sin(ph*2)*w*5+Math.sin(clock*1.6)*1.5;
+ // back hair
+ x.fillStyle=HA;x.beginPath();x.moveTo(-26,-112);x.bezierCurveTo(-44,-84,-40-sw,-52,-36-sw,-30);x.bezierCurveTo(-20,-22,14,-26,22-sw*.3,-38);x.bezierCurveTo(30,-70,30,-100,24,-112);x.fill();
+ // kurta and jacket
+ x.fillStyle=KU;x.beginPath();x.moveTo(-20,-62);x.lineTo(20,-62);x.bezierCurveTo(22,-20,27,8,29+sw*.5,24);x.lineTo(-27+sw*.5,24);x.bezierCurveTo(-26,6,-22,-20,-20,-62);x.fill();
+ x.fillStyle=KD;x.beginPath();x.moveTo(8,-40);x.lineTo(20,-50);x.bezierCurveTo(22,-20,27,8,29+sw*.5,24);x.lineTo(14+sw*.5,24);x.fill();
+ L('#ffc02e',3.5,-26+sw*.5,20,28+sw*.5,20);
+ x.fillStyle=JK;x.beginPath();x.moveTo(-10,-66);x.bezierCurveTo(-26,-64,-27,-54,-25,-30);x.lineTo(-25,2);x.lineTo(-7,2);x.lineTo(-3,-40);x.fill();
+ x.fillStyle=JD;x.beginPath();x.moveTo(10,-66);x.bezierCurveTo(24,-64,27,-54,25,-30);x.lineTo(25,2);x.lineTo(12,2);x.lineTo(5,-40);x.fill();
+ // lanyard, neck
+ L(SD,14,1,-60,1,-74);P(SK,-8,-65,11,-65,2,-50);L('#ffc02e',2.5,-7,-62,2,-26);L('#ffc02e',2.5,10,-62,2,-26);R('#fff',-7,-27,18,22,3);R('#e0326e',-7,-27,18,6,2);C(SD,2,-15,3.5);
+ // head
+ x.save();x.translate(3,-100+(talk?Math.sin(clock*7)*.8:0));x.rotate(talk*Math.sin(clock*2.3)*.05);
+ C(SD,-25,6,6);C('#ffc02e',-26,14,3.4);
+ x.fillStyle=SK;x.beginPath();x.moveTo(-26,-8);x.bezierCurveTo(-28,20,-12,32,3,32);x.bezierCurveTo(20,32,29,16,27,-8);x.bezierCurveTo(24,-34,-22,-34,-26,-8);x.fill();
+ x.globalAlpha=.35;C('#e0567a',-13,13,6);C('#e0567a',21,13,5);x.globalAlpha=1;
+ const bl=(clock%3.7)<.13;
+ for(const a of[-7,15]){if(bl)L(HA,2.6,a-4.5,3,a+4.5,3);else{x.fillStyle='#fff';x.beginPath();x.ellipse(a,2,6,6.6,0,0,TAU);x.fill();C('#3a2018',a+1.4,2.4,4.2);C('#fff',a+3,.6,1.4);L(HA,2.4,a-6,-1.5,a-2,-5,a+3,-5,a+6.4,-2)}}
+ const br=talk*Math.max(0,Math.sin(clock*1.7))*2.5;L(HA,3,-13,-10-br,-7,-12.5-br,-2,-11-br);L(HA,3,10,-11-br,15,-12.5-br,20,-10-br);
+ L(SD,2.4,6,5,8.5,11.5,4.5,12.5);
+ const mo=talk*(.25+.75*Math.abs(Math.sin(clock*9)*Math.sin(clock*5.3+1)));
+ x.fillStyle='#7c1f33';x.beginPath();x.moveTo(-5,18);x.quadraticCurveTo(4,20+mo*2,13,18);x.quadraticCurveTo(4,25+mo*9,-5,18);x.fill();if(mo<.3)L('#7c1f33',2.4,-6,17.5,4,22,14,17.5);
+ // front hair, parted
+ x.fillStyle=HA;x.beginPath();x.moveTo(2,-26);x.bezierCurveTo(-14,-22,-24,-10,-25,14);x.bezierCurveTo(-36,2,-36,-24,-20,-35);x.bezierCurveTo(-6,-45,16,-44,26,-32);x.bezierCurveTo(37,-20,33,4,29,16);x.bezierCurveTo(28,-6,18,-20,2,-26);x.fill();
+ x.strokeStyle='#5a3a3c';x.lineWidth=2.5;x.beginPath();x.moveTo(-22,-20);x.quadraticCurveTo(-14,-34,-2,-36);x.stroke();
+ x.restore();
+ // flag arm
+ const fw=Math.sin(clock*3+ph)*3;x.save();
+ L(JK,14,-20,-55,-42,-34);L(JK,12,-42,-34,-47,-66);L('#8a5a3a',4.5,-46,-52,-52,-178);
+ x.fillStyle='#ffc02e';x.beginPath();x.moveTo(-52,-178);x.quadraticCurveTo(-72,-184+fw,-104,-164+fw);x.quadraticCurveTo(-76,-150-fw,-50,-142);x.fill();TX('AG',-69,-155+fw*.4,17,'#142640');
+ C(SK,-47,-71,7.5);x.restore();
+ // gesture arm: swing, wave, or present
+ let e,h;const s1=[21,-55];
+ if(pose=='wave'){e=[42,-60];h=[52+Math.sin(clock*7)*9,-96]}
+ else if(pose=='show'){const u=Math.sin(clock*2.1)*4;e=[40,-38+u*.4];h=[68,-58+u]}
+ else{e=[32,-28];h=[46,-42+Math.sin(clock*2.4)*5]}
+ const a=-.6*Math.sin(ph);e=[lerp(e[0],21+Math.sin(a)*30,w),lerp(e[1],-55+Math.cos(a)*30,w)];h=[lerp(h[0],e[0]+Math.sin(a+.6)*28,w),lerp(h[1],e[1]+Math.cos(a+.6)*28,w)];
+ L(JD,14,...s1,...e);L(JD,12,...e,...h);const dx=h[0]-e[0],dy=h[1]-e[1],m=Math.hypot(dx,dy)||1,ux=dx/m,uy=dy/m;
+ const hx=h[0]+ux*8,hY=h[1]+uy*8;C(SK,hx,hY,7.5);for(const o of[-.45,0,.45]){const c=Math.cos(o),n=Math.sin(o);L(SK,4.4,hx,hY,hx+(ux*c-uy*n)*13,hY+(uy*c+ux*n)*13)}
+ x.restore();
+}
+
+// ---------- frame ----------
+function pos(){for(let i=7;i>0;i--)if(t>=STOPS[i].t0){return i-1+ease(clamp((t-STOPS[i].t0)/WALK))}return 0}
+function hills(c,par,base,amp,f,cam){x.fillStyle=c;x.beginPath();x.moveTo(0,GY+4);for(let a=0;a<=W+12;a+=12){const u=(a/S+cam*par)*f;x.lineTo(a,GY-S*(base+amp*(.55+.3*Math.sin(u)+.22*Math.sin(u*2.3+1.3)+.1*Math.sin(u*5.1))))}x.lineTo(W+12,GY+4);x.fill()}
+function draw(){
+ const p=pos(),cam=p*D,i0=Math.round(p),moving=Math.abs(p-i0)>.0005&&started;
+ let g=x.createLinearGradient(0,0,0,GY);g.addColorStop(0,skyAt(p,0));g.addColorStop(1,skyAt(p,1));x.fillStyle=g;x.fillRect(0,0,W,H);
+ // stars, sun, moon
+ const nt=clamp(p-6);if(nt){x.fillStyle='#fff';for(let i=0;i<70;i++){x.globalAlpha=nt*(.35+.65*Math.abs(Math.sin(clock*.8+i)));x.fillRect(rnd(i)*W,rnd(i+99)*GY*.75,2.4,2.4)}x.globalAlpha=1}
+ const day=clamp(p/6.6),sr=S*lerp(started?70:120,60,clamp(p)),sx=lerp(wide?.56:.66,.93,day)*W,sy=GY-Math.sin(Math.PI*(.2+day*.8))*GY*.72;
+ x.globalAlpha=.22;C('#fff6d0',sx,sy,sr*1.5);x.globalAlpha=1;C('#fff2bd',sx,sy,sr);
+ if(nt){x.globalAlpha=nt;C('#fff3d6',W*(wide?.52:.8),GY*.36,34*S);x.globalAlpha=1}
+ // clouds
+ x.fillStyle='#fff';for(let i=0;i<5;i++){const a=((rnd(i+5)*2000+i*420-cam*.08+clock*5)%2200+2200)%2200-200,b=(.1+rnd(i+20)*.36)*GY,k=S*(.6+rnd(i)*.6);x.globalAlpha=.75*(1-nt*.85);x.beginPath();x.roundRect(a*S-70*k,b,150*k,24*k,12*k);x.arc(a*S-16*k,b+3*k,27*k,0,TAU);x.arc(a*S+24*k,b+7*k,20*k,0,TAU);x.fill()}x.globalAlpha=1;
+ const far=at(FAR,p),near=at(NEAR,p),amp=at(AMP,p);
+ x.globalAlpha=.55;hills(far,.1,70,amp*1.25,.0062,cam+700);x.globalAlpha=1;hills(far,.2,30,amp*.9,.008,cam);hills(near,.4,14,amp*.42,.011,cam+300);
+ // ground, road
+ x.fillStyle=at(GRASS,p);x.fillRect(0,GY,W,H-GY);const rh=46*S;x.fillStyle='#39404f';x.fillRect(0,GY+10*S,W,rh);x.fillStyle='#e9dcc4';x.fillRect(0,GY+10*S,W,4*S);x.fillRect(0,GY+6*S+rh,W,4*S);
+ x.fillStyle='#fff';for(let a=-((cam*1.0)%90);a<W/S+90;a+=90)x.fillRect(a*S,GY+(34)*S,46*S,4*S);
+ // world
+ const wx=v=>CX+(v-cam)*S;
+ for(let n=-3;n<60;n++){const v=n*131+rnd(n+9)*50,loc=((v+D*10-210)%D+D)%D;if(loc<200||loc>D-200)continue;const s=wx(v);if(s<-90||s>W+90)continue;const r=Math.round(v/D);x.save();x.translate(s,GY+6*S);x.scale(S,S);r==2?pine(0,0,1):tree(0,0,.7+rnd(n)*.35,at(['#a4504f','#58a869','#4b9a6a','#5aaf7a','#58a869','#a85a3a','#713566','#3a2c6a'],p),at(['#82393f','#3f8a55','#377a56','#448f63','#3f8a55','#8a432e','#57274f','#2b2054'],p));x.restore()}
+ for(let i=0;i<8;i++){const m=wide?1:.86,s=wx(i*D+(wide?210:190));if(s<-420*S||s>W+420*S)continue;x.save();x.translate(s,GY+8*S);x.scale(S*m,S*m);LAND[i](started?t-STOPS[i].arrive:0);x.restore()}
+ const du=at(DUSK,p);if(du){x.globalAlpha=du*.6;x.fillStyle='#191a4a';x.fillRect(0,GY-GY,W,H);x.globalAlpha=1}
+ for(let i=1;i<8;i++){const s=wx(i*D-(wide?150:56));if(s<-60||s>W+60||!wide)continue;x.save();x.translate(s,GY+12*S);x.scale(S*1.15,S*1.15);milestone(STOPS[i].mile);x.restore()}
+ // guide
+ const v=moving?clamp(Math.min(p%1,1-p%1)*14):0,line=lineAt();
+ x.save();x.translate(started?CX:W*(wide?.6:.42),GY+30*S);const z=S*(started?1.06:wide?1.35:H<640?.95:1.3);x.scale(z,z);
+ guide(cam/130*TAU,calm?0:v,(line&&playing&&(spoken!==line||speaking||!canSpeak()))?1:0,!started||(line&&(line==LINES[0]||line==LINES[LINES.length-1]))?'wave':line&&line.k%2==0?'show':'rest');x.restore();
+}
+const lineAt=()=>started?LINES.find(l=>t>=l.a&&t<l.b):null;
+
+// ---------- interface ----------
+const esc=s=>String(s).replace(/[&<>"']/g,c=>`&#${c.charCodeAt()};`);
+$('stops').insertAdjacentHTML('beforeend',STOPS.slice(1).map((s,i)=>`<button data-i="${i+1}" aria-label="Go to ${esc(s.name)}" title="${esc(s.name)}"></button>`).join(''));
+const btns=[...$('stops').querySelectorAll('button')];
+const I={play:'<svg viewBox="0 0 24 24"><path d="M7 4l14 8-14 8z"/></svg>',pause:'<svg viewBox="0 0 24 24"><path d="M6 4h4v16H6zM14 4h4v16h-4z"/></svg>',again:'<svg viewBox="0 0 24 24"><path d="M12 5V1L6 6l6 5V7a5 5 0 11-5 5H5a7 7 0 107-7z"/></svg>',
+ on:'<svg viewBox="0 0 24 24"><path d="M3 9v6h4l5 5V4L7 9zM15 8a5 5 0 010 8zM15 3.5v2.2a6.6 6.6 0 010 12.6v2.2a8.7 8.7 0 000-17z"/></svg>',off:'<svg viewBox="0 0 24 24"><path d="M3 9v6h4l5 5V4L7 9z"/><path d="M15 9l6 6M21 9l-6 6" stroke="currentColor" stroke-width="2.4"/></svg>'};
+function ui(){
+ const l=lineAt(),i=Math.round(pos()),there=started&&t>=STOPS[i].arrive;
+ const key=there?i:-1;if(key!==cur){cur=key;const s=STOPS[i];if(there&&s.h)$('card').innerHTML=`<h2>${esc(s.h)}</h2><p>${esc(s.p)}</p>${s.f.length?`<div>${s.f.map(f=>`<span><b class="n">${esc(f[0])}</b>${esc(f[1])}</span>`).join('')}</div>`:''}${i==7?'<a href="#cv">Read the full CV</a>':''}`;$('card').className=there&&s.h?'':'off';
+  btns.forEach((b,k)=>{b.classList.toggle('on',k+1<=i);k+1==i?b.setAttribute('aria-current','step'):b.removeAttribute('aria-current')})}
+ const end=started&&t>=END;if(l!==shown||end){shown=l;if(l)$('say').textContent=l.text;$('say').className=l||end?'':'off'}
+ $('fill').style.transform=`scaleX(${clamp((pos()-1)/6)})`;
+}
+function buttons(){const e=t>=END;stage.dataset.end=END.toFixed(0);$('play').innerHTML=playing?I.pause:e?I.again:I.play;$('play').setAttribute('aria-label',playing?'Pause':e?'Play again':'Play');$('voice').innerHTML=voiceOn?I.on:I.off;$('voice').setAttribute('aria-pressed',voiceOn);$('voice').hidden=broken}
+// voice: the browser's own speech; captions carry the story without it
+const syn=window.speechSynthesis;let broken=!syn||!window.SpeechSynthesisUtterance,utter=null;
+const canSpeak=()=>voiceOn&&!broken;
+function pick(){const v=syn.getVoices();return v.find(a=>/en[-_]IN/i.test(a.lang)&&/female|heera|neerja|veena|isha|sangeeta/i.test(a.name))||v.find(a=>/en[-_]IN/i.test(a.lang))||v.find(a=>/^en/i.test(a.lang))}
+function hush(){utter=null;speaking=false;spoken=null;hold=0;try{syn&&syn.cancel()}catch{}}
+function speak(l){spoken=l;hold=0;if(!canSpeak())return;try{const u=new SpeechSynthesisUtterance(l.text.replace('PMO','P M O').replace('SIP','S I P').replace(/B\.Sc\./,'B S C').replace(/M\.Sc\./,'M S C').replace('Namaste','Namastay'));const v=pick();if(v){u.voice=v;u.lang=v.lang}else u.lang='en-IN';u.rate=1;u.pitch=1.05;speaking=true;utter=u;let heard=false;
+  u.onstart=()=>heard=true;u.onend=()=>{if(utter===u)speaking=false};u.onerror=()=>{if(utter===u){speaking=false;if(!heard)broken=true}};syn.speak(u);setTimeout(()=>{if(utter===u&&!heard&&playing){speaking=false;broken=true;buttons()}},2500)}catch{broken=true;speaking=false}}
+if(broken)$('voice').hidden=true;else syn.getVoices();
+let raf=0,last=0;
+function tick(n){const dt=Math.min(.05,(n-last)/1000||0);last=n;clock+=calm?0:dt;
+ if(playing){const l=lineAt();if(l&&spoken!==l)speak(l);
+  if(l&&speaking&&t+dt>=l.b-.05&&hold<9)hold+=dt;else t=Math.min(END,t+dt);
+  if(t>=END){playing=false;buttons()}}
+ ui();draw();raf=requestAnimationFrame(tick)}
+function go(i,run=true){hush();started=true;stage.className='playing';t=STOPS[i].arrive;playing=run;const l=lineAt();if(run&&l)speak(l);buttons()}
+$('start').onclick=()=>{go(0);$('play').focus({preventScroll:true})};
+$('play').onclick=()=>{if(t>=END)return go(0);playing=!playing;if(!playing)hush();buttons()};
+$('voice').onclick=()=>{voiceOn=!voiceOn;hush();if(!voiceOn)spoken=lineAt();buttons()};
+btns.forEach(b=>b.onclick=()=>go(+b.dataset.i));
+addEventListener('keydown',e=>{if(!started||e.ctrlKey||e.metaKey||e.altKey)return;const i=Math.round(pos());if(e.key=='ArrowRight')go(Math.min(7,i+1));else if(e.key=='ArrowLeft')go(Math.max(0,i-1));else if(e.key==' '&&e.target.tagName!='BUTTON'&&e.target.tagName!='A'){e.preventDefault();$('play').click()}});
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&playing){playing=false;hush();buttons()}});
+function size(){const r=stage.getBoundingClientRect(),d=Math.min(2,devicePixelRatio||1);W=r.width;H=r.height;cv.width=W*d;cv.height=H*d;x.setTransform(d,0,0,d,0,0);wide=W>=900;S=wide?Math.max(H/830,W/1500):Math.min(H/840,W/450);GY=H-(wide?232:H<640?188:226);CX=W*(wide?.25:.265);const o=$('say').offsetLeft||14;$('say').style.setProperty('--tail',Math.max(20,CX-(wide?W*.05:14)-10)+'px')}
+const box=new ResizeObserver(()=>{size();draw()});box.observe(stage);
+size();buttons();raf=requestAnimationFrame(tick);
+}
+</script></body></html>
