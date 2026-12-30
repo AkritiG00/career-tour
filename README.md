@@ -8,6 +8,11 @@ An animated CV. The opening screen is a Vite + React page; the tour itself is on
 - `src/components/Nav.tsx`: menu links
 - `public/tour/index.html`: the tour and full CV (edit the words in `STOPS` and in the `#cv` section)
 
+## Two sites in this repo
+
+- Career tour: this folder, served at `/career-tour/`
+- 3D career gallery: `gallery/`, served at `/career-tour/gallery/`. To run it: `cd gallery`, `npm install`, `npm run dev`.
+
 ## Run it
     npm install
     npm run dev

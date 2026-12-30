@@ -6,7 +6,8 @@
   "scripts": {
     "dev": "vite",
     "build": "tsc --noEmit && vite build",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "build:all": "npm run build && npm --prefix gallery run build && node -e \"require('fs').cpSync('gallery/dist','dist/gallery',{recursive:true})\""
   },
   "dependencies": {
     "gsap": "^3.15.1",
