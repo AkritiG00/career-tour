@@ -2,6 +2,8 @@
 export const PERSON = {
   name: 'Akriti Gautam',
   line: 'Strategy and operations, Bengaluru',
+  /** Set in GitHub: Settings > Secrets and variables > Actions > Variables > CONTACT_EMAIL. Empty hides the email section. */
+  email: (import.meta.env.VITE_CONTACT_EMAIL ?? '').trim() as string,
   linkedin: 'https://www.linkedin.com/in/akritiiim/',
   github: 'https://github.com/AkritiG00',
 };
@@ -18,7 +20,7 @@ export type Panel = {
   summary: string;
   role: string;
   metrics: [value: string, label: string][];
-  link?: { label: string; href: string };
+  contact?: boolean; // show the contact buttons
 };
 
 export const CHAPTERS = ['Background', 'Core projects', 'Leadership', 'Metrics', 'Contact'];
@@ -114,11 +116,11 @@ export const PANELS: Panel[] = [
     metrics: [['Bengaluru', 'where I am based']],
   },
   {
-    chapter: 4, art: 'hello', title: 'Let’s talk', caption: 'Message me on LinkedIn',
+    chapter: 4, art: 'hello', title: 'Let’s talk', caption: 'I would like to hear from you',
     summary: 'Thank you for walking the gallery. If something here matches a problem you are working on, I would like to hear about it.',
     role: 'Your guide',
     metrics: [],
-    link: { label: 'Message me on LinkedIn', href: 'https://www.linkedin.com/in/akritiiim/' },
+    contact: true,
   },
 ];
 

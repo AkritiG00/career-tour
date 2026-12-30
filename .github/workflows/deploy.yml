@@ -23,6 +23,8 @@ jobs:
       - run: npm ci
       - run: npm ci --prefix gallery
       - run: npm run build:all
+        env:
+          VITE_CONTACT_EMAIL: ${{ vars.CONTACT_EMAIL }}
       - name: Publish the built site to the gh-pages branch
         run: |
           cd dist

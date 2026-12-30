@@ -3,6 +3,8 @@
  * To teach it something new, add an entry: words a recruiter might use, the answer, and the panel to show.
  * Private topics (pay, notice, current job) deliberately point to Akriti instead of answering.
  */
+import { PERSON } from './data';
+
 export type Entry = {
   id: string;
   words: string; // words and synonyms that should lead here; repeat nothing
@@ -10,7 +12,7 @@ export type Entry = {
   answer: string;
   panel?: number; // index in PANELS
   label?: string; // short name, used when matching a job description
-  ask?: boolean; // offer the LinkedIn link
+  ask?: boolean; // offer the email and LinkedIn links
   next?: string[]; // suggested follow-up questions
 };
 
@@ -117,7 +119,7 @@ export const ENTRIES: Entry[] = [
   {
     id: 'private', words: 'salary ctc lpa compensation pay package expected notice period joining join available availability start current currently now employed leave leaving left reason reference references visa', ask: true,
     phrases: /salar|\bctc\b|\blpa\b|compensation|package|notice|when can (she|you)|availab|(leave|leaving|left|quit)|\bcurrent(ly)?\b.*(work|job|role|employ|compan)|(work|job|employ).*\b(now|current(ly)?|today)\b|references?\b|visa|\bgap\b/i,
-    answer: 'That is one for Akriti herself. My notes cover her work up to November 2026, and they don’t include her current role, pay, availability or reasons for moving. She can answer on LinkedIn.',
+    answer: 'That is one for Akriti herself. My notes cover her work up to November 2026, and they don’t include her current role, pay, availability or reasons for moving. Please ask her directly.',
   },
   {
     id: 'personal', words: 'age married marriage family religion caste husband children pregnant hobbies', ask: true,
@@ -130,11 +132,11 @@ export const ENTRIES: Entry[] = [
   },
   {
     id: 'contact', words: 'contact reach email phone number linkedin connect interview schedule call talk meet message', ask: true, phrases: /contact|e-?mail|phone|linkedin|interview|schedule|get in touch|reach (her|you|out)|call (her|you)/i,
-    answer: 'The best way is LinkedIn. Send her a message with the role and a good time to talk.', panel: 14,
+    answer: `${PERSON.email ? `Email her at ${PERSON.email}, or message her on LinkedIn.` : 'The best way is LinkedIn.'} Mention the role and a good time to talk.`, panel: 14,
   },
   {
     id: 'cv', words: 'download pdf cv resume copy document', ask: true, phrases: /(download|send|get|see|share|copy).*(cv|resume|résumé)|\bpdf\b/i,
-    answer: 'There is no download here. Message Akriti on LinkedIn and she can send her latest CV.',
+    answer: 'There is no download here. Contact Akriti and she can send her latest CV.',
   },
 ];
 

@@ -75,7 +75,8 @@ export function Chat({ open, onOpen, onClose, onTurn, onShow, hidden }: {
                   {(m.panel !== undefined || m.ask) && (
                     <div className="mt-2 flex flex-wrap gap-2">
                       {m.panel !== undefined && m.panel < COUNT && <button type="button" onClick={() => onShow(m.panel!)} className="min-h-11 rounded-full bg-[#c23d00] px-4 font-semibold text-white transition-colors hover:bg-ink">Show me on the wall</button>}
-                      {m.ask && <a href={PERSON.linkedin} target="_blank" rel="noopener" className="flex min-h-11 items-center rounded-full bg-ink px-4 font-semibold text-white transition-colors hover:bg-[#c23d00]">Message Akriti</a>}
+                      {m.ask && PERSON.email && <a href={`mailto:${PERSON.email}`} className="flex min-h-11 items-center rounded-full bg-ink px-4 font-semibold text-white transition-colors hover:bg-[#c23d00]">Email Akriti</a>}
+                      {m.ask && <a href={PERSON.linkedin} target="_blank" rel="noopener" className="flex min-h-11 items-center rounded-full border border-ink/30 px-4 font-semibold transition-colors hover:border-ink hover:bg-white">LinkedIn</a>}
                     </div>
                   )}
                   {i === log.length - 1 && !thinking && m.next && (

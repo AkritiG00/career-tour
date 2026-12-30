@@ -1,4 +1,4 @@
-import { useEffect, useRef, type ReactNode } from 'react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { CHAPTERS, COUNT, pad, PANELS, PERSON } from './data';
 
 const Arrow = ({ flip }: { flip?: boolean }) => (
@@ -56,6 +56,31 @@ export function Hud({ active, onStep, onGo, onTalk }: { active: number; onStep: 
   );
 }
 
+/** The address is shown as text too, because email links do nothing on computers without a mail app. */
+function Contact() {
+  const [copied, setCopied] = useState(false);
+  const copy = () => {
+    navigator.clipboard?.writeText(PERSON.email).then(() => { setCopied(true); setTimeout(() => setCopied(false), 2000); }, () => {});
+  };
+  return (
+    <div className="mt-5">
+      {PERSON.email && (
+        <>
+          <p className="font-semibold">Email</p>
+          <div className="mt-1 mb-3 flex items-center justify-between gap-2 rounded-2xl bg-[#ffe3d1] py-1 pr-1 pl-4">
+            <span className="min-w-0 break-all select-all">{PERSON.email}</span>
+            <button type="button" onClick={copy} className="h-11 shrink-0 rounded-xl px-3 font-semibold transition-colors hover:bg-white" aria-live="polite">{copied ? 'Copied' : 'Copy'}</button>
+          </div>
+        </>
+      )}
+      <div className="flex flex-wrap gap-2">
+        {PERSON.email && <a href={`mailto:${PERSON.email}`} className="flex h-12 items-center rounded-full bg-[#c23d00] px-6 font-semibold text-white transition-colors hover:bg-ink">Email me</a>}
+        <a href={PERSON.linkedin} target="_blank" rel="noopener" className="flex h-12 items-center rounded-full border border-ink/30 px-6 font-semibold transition-colors hover:border-ink hover:bg-white">LinkedIn</a>
+      </div>
+    </div>
+  );
+}
+
 export function Drawer({ active, open, onClose }: { active: number; open: boolean; onClose: () => void }) {
   const p = PANELS[active];
   const back = useRef<HTMLButtonElement>(null);
@@ -84,7 +109,7 @@ export function Drawer({ active, open, onClose }: { active: number; open: boolea
           </dl>
         )}
         <p className="mt-4"><span className="font-semibold">Role:</span> {p.role}</p>
-        {p.link && <a href={p.link.href} target="_blank" rel="noopener" className="mt-5 inline-flex h-12 items-center rounded-full bg-[#c23d00] px-6 font-semibold text-white transition-colors hover:bg-ink">{p.link.label}</a>}
+        {p.contact && <Contact />}
       </div>
       <div className="border-t border-ink/10 p-3 md:p-4">
         <button ref={back} type="button" onClick={onClose} className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-ink font-semibold text-white transition-colors hover:bg-[#c23d00]"><Arrow flip />Back to Gallery</button>
@@ -120,7 +145,7 @@ export function PlainGallery() {
             <ul className="mt-3">{p.metrics.map(([v, l]) => <li key={l}><b>{v}</b> {l}</li>)}</ul>
           </article>
         ))}
-        <a href={PERSON.linkedin} className="mt-8 inline-flex h-12 items-center rounded-full bg-ink px-6 font-semibold text-white">Message me on LinkedIn</a>
+        <article className="mt-6 rounded-3xl bg-paper p-6"><Contact /></article>
       </div>
     </main>
   );
